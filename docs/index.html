@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA5 视觉抓取工作台 · 功能展示</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2339d0a0'/%3E%3Ctext x='16' y='21' font-size='13' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%2306121f'%3EN5%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="logo">N5</span>NOVA5 <small>视觉抓取工作台</small></a>
+  <nav>
+    <a href="#status">实时状态</a>
+    <a href="#features">功能演示</a>
+    <a href="#gallery">视频库</a>
+    <a href="#more">更多能力</a>
+  </nav>
+  <span id="topPill" class="pill pill-off"><i></i><span>状态加载中</span></span>
+</header>
+
+<section class="hero" id="top">
+  <video class="hero-bg" src="media/pyramid_phone.mp4" poster="media/pyramid_phone.jpg" autoplay muted loop playsinline></video>
+  <video class="hero-bg hero-bg2" src="media/pick_phone.mp4" poster="media/pick_phone.jpg" autoplay muted loop playsinline></video>
+  <div class="hero-shade"></div>
+  <div class="hero-inner">
+    <p class="eyebrow">Dobot NOVA5 · AG-105 夹爪 · Berxel iHawk100 深度相机</p>
+    <h1>看得见，抓得准，<br>会清洁，能互动。</h1>
+    <p class="lead">一套集视觉识别、运动规划、模仿学习与语音交互于一体的机械臂工作台：YOLO26 / YOLOE / SAM 3 识别，MuJoCo 实时三维姿态，ACT 策略推理，“小诺”语音控制。</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#features">观看功能演示</a>
+      <a class="btn" href="#status">查看实时状态</a>
+    </div>
+    <div class="hero-stats">
+      <div><b id="statFeatures">8</b><span>实拍功能场景</span></div>
+      <div><b id="statVideos">16</b><span>演示视频</span></div>
+      <div><b id="statMinutes">–</b><span>分钟素材</span></div>
+      <div><b>6</b><span>轴实时反馈</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="status">
+  <div class="section-head">
+    <h2>实时状态</h2>
+    <p>机械臂数据来自控制柜 30004 实时反馈端口（只接收、不发送任何指令），每秒刷新。<span id="statusUpdated" class="muted"></span></p>
+  </div>
+  <div class="offline-note" id="offlineNote" hidden>
+    <b>当前为在线展示版本，未连接实验室设备。</b>
+    在实验室运行 <code>python3 server.py</code> 后，此处实时显示机械臂模式、六轴关节角与趋势、末端位姿、IO、工作站 GPU 负载及最新工作台快照。
+    <img src="media/gamepad_screen.jpg" alt="工作台界面" loading="lazy">
+  </div>
+  <div class="dash">
+    <article class="card card-robot">
+      <div class="card-title">
+        <h3>机械臂</h3>
+        <span id="robotPill" class="pill pill-off"><i></i><span>未连接</span></span>
+      </div>
+      <div class="robot-meta">
+        <div><label>控制柜</label><b id="robotHost">–</b></div>
+        <div><label>运行模式</label><b id="robotMode">–</b></div>
+        <div><label>使能</label><b id="robotEnabled">–</b></div>
+        <div><label>报警</label><b id="robotError">–</b></div>
+        <div><label>负载</label><b id="robotLoad">–</b></div>
+        <div><label>反馈频率</label><b id="robotRate">–</b></div>
+      </div>
+      <div class="joints" id="joints"></div>
+      <div class="pose" id="pose"></div>
+      <div class="io">
+        <div><label>DI</label><span class="bits" id="diBits"></span></div>
+        <div><label>DO</label><span class="bits" id="doBits"></span></div>
+      </div>
+      <p class="hint" id="robotHint"></p>
+    </article>
+
+    <article class="card card-chart">
+      <div class="card-title"><h3>关节角趋势 · 最近 60 秒</h3><span class="legend" id="legend"></span></div>
+      <canvas id="jointChart" height="230"></canvas>
+    </article>
+
+    <article class="card card-host">
+      <div class="card-title"><h3>工作站</h3><span id="guiPill" class="pill pill-off"><i></i><span>工作台未运行</span></span></div>
+      <div class="meters" id="meters"></div>
+      <div class="host-meta" id="hostMeta"></div>
+    </article>
+
+    <article class="card card-snap">
+      <div class="card-title"><h3>最近工作台快照</h3><span class="muted" id="snapTime">–</span></div>
+      <a id="snapLink" href="api/snapshot.png" target="_blank"><img id="snapImg" alt="工作台快照" src=""></a>
+      <p class="hint">在工作台按 <kbd>P</kbd> 或“保存快照”后自动更新。<span id="snapMeta"></span></p>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-head">
+    <h2>功能演示</h2>
+    <p>每个场景同时提供 <b>现场实拍</b> 与 <b>软件界面</b> 录屏，点击右侧缩略图切换。</p>
+  </div>
+  <div id="featureList"></div>
+</section>
+
+<section class="section" id="gallery">
+  <div class="section-head">
+    <h2>视频库</h2>
+    <div class="filters" id="filters"></div>
+  </div>
+  <div class="grid" id="galleryGrid"></div>
+</section>
+
+<section class="section" id="more">
+  <div class="section-head"><h2>更多能力</h2><p>以下功能已集成在工作台中，暂无单独演示视频。</p></div>
+  <div class="more-grid" id="moreGrid"></div>
+</section>
+
+<footer class="footer">
+  <p>NOVA5 视觉抓取工作台 · Pygame + Pillow + MuJoCo · Ultralytics YOLO26 / YOLOE / SAM 3 · ACT · Qwen Omni Realtime</p>
+  <p class="muted">本页只读展示，不提供任何机械臂控制。</p>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <video id="modalVideo" controls playsinline></video>
+    <div class="modal-info"><h3 id="modalTitle"></h3><p id="modalDesc"></p></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
